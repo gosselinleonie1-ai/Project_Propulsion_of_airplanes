@@ -1,7 +1,5 @@
 import numpy as np
 
-# PHASE 2 : Quantitative Architecture Trade Study 
-
 TOGW0, m_pay, m_empty, m_prop_ref = 6000, 300, 2100, 650
 m_struct = m_empty - m_prop_ref                   
 P_sh1, P_el, P_sh2 = 241.79, 12, 289.6          
