@@ -91,3 +91,44 @@ plt.grid(True, alpha=0.3)
 plt.legend()
 plt.tight_layout()
 plt.savefig("phase4.png", dpi=150)
+
+# === APPENDIX: SENSITIVITY AUDIT ON LOSS & EFFICIENCY ASSUMPTIONS ===
+T0, p0, M0 = 231.205, 3667.96, 0.318
+gamma, cp = 1.4, 1005.0
+Tt0 = T0 * (1 + 0.5 * (gamma - 1) * M0**2)
+pt0 = p0 * (1 + 0.5 * (gamma - 1) * M0**2)**(gamma / (gamma - 1))
+
+Psh1, Pel, Paux, eta_elec = 241.79e3, 12.0e3, 15.0e3, 0.90
+P_bus = Psh1 / eta_elec + Pel + Paux
+V_cell, LHV = 0.65, 120e6
+eta_stack = V_cell / 1.254
+Pcath, Tcath, Tic, F_eq = 50.0e3, 350.0, 260.0, 2121.0
+stoich = 0.3982 / (361.1e3 / (eta_stack * LHV))
+
+def sensitivity_case(pi_d, dp_ic, dp_after, dp_stack, eta_c, eta_e):
+    pt1 = pt0 * pi_d
+    PR_st = (Pcath / (pt1 * (1 - dp_ic) * (1 - dp_after)))**0.5
+    Tt23 = Tt0 * (1 + (PR_st**((gamma - 1) / gamma) - 1) / eta_c)
+    Tt3 = Tic * (1 + (PR_st**((gamma - 1) / gamma) - 1) / eta_c)
+    pt4 = Pcath * (1 - dp_stack)
+    pt5 = 3851.0
+    w_comp = cp * ((Tt23 - Tt0) + (Tt3 - Tic))
+    gam_mix, cp_mix = 1.383, 1034.0
+    Tt5 = Tcath * (1 - eta_e * (1 - (pt5 / pt4)**((gam_mix - 1) / gam_mix)))
+    w_exp = cp_mix * (Tcath - Tt5) * (1 + 1 / stoich)
+    m_air = P_bus / (eta_stack * LHV / stoich - (w_comp - w_exp))
+    m_H2 = m_air / stoich
+    Pg = eta_stack * m_H2 * LHV
+    eta_sys = (Psh1 + Pel) / (m_H2 * LHV)
+    Fs = F_eq / m_air
+    TSFC = (m_H2 * 1e6) / F_eq
+    return Pg / 1e3, m_H2 * 1e3, eta_sys, Fs, TSFC
+
+base = sensitivity_case(0.97, 0.02, 0.02, 0.10, 0.75, 0.75)
+no_dp = sensitivity_case(1.00, 0.00, 0.00, 0.00, 0.75, 0.75)
+ideal = sensitivity_case(1.00, 0.00, 0.00, 0.00, 1.00, 1.00)
+
+for label, res in [("Baseline", base), ("No pressure losses", no_dp), ("Ideal turbomachinery", ideal)]:
+    err_fs = (res[3] - base[3]) / base[3] * 100
+    err_tsfc = (res[4] - base[4]) / base[4] * 100
+    print(f"{label:22s} | Pg={res[0]:.1f} kW | mH2={res[1]:.2f} g/s | eta={res[2]:.3f} | Fs={res[3]:.0f} ({err_fs:+.2f}%) | TSFC={res[4]:.3f} ({err_tsfc:+.2f}%)")
