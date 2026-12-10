@@ -92,7 +92,7 @@ plt.legend()
 plt.tight_layout()
 plt.savefig("phase4.png", dpi=150)
 
-# === APPENDIX: SENSITIVITY AUDIT ON LOSS & EFFICIENCY ASSUMPTIONS ===
+# Appendix
 T0, p0, M0 = 231.205, 3667.96, 0.318
 gamma, cp = 1.4, 1005.0
 Tt0 = T0 * (1 + 0.5 * (gamma - 1) * M0**2)
