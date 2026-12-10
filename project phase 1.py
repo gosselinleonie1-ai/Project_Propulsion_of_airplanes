@@ -1,7 +1,5 @@
 import numpy as np
 
-# PHASE 1: MISSION REQUIREMENTS & COUPLED ASSUMPTIONS 
-
 # 1. Parameters
 X = 4
 Y = 9
@@ -37,7 +35,7 @@ def isa_atmosphere(h, dT=0.0):
     mu = 1.716e-5 * (T / 273.15) ** 1.5 * (273.15 + 110.4) / (T + 110.4)
     return T, p, rho, a, mu
 
-# 2. Airframe & Aerodynamic Baseline
+# 2. Aerodynamic Baseline
 TOGW0 = 6000                     
 WS_kg = 30                       
 AR = 24                         
